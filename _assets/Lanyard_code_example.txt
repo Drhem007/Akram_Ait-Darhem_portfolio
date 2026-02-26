@@ -1,0 +1,273 @@
+Install
+
+CLI
+Manual
+pnpm
+npm
+yarn
+bun
+npm install three meshline @react-three/fiber @react-three/drei @react-three/rapier
+Usage
+1import Lanyard from './Lanyard'
+2
+3<Lanyard position={[0, 0, 20]} gravity={[0, -40, 0]} />
+4
+5/* IMPORTANT INFO BELOW
+6
+71. You MUST have the card.glb and lanyard.png files in your project and import them
+8- these can be downloaded from the repo's files, under src/assets/lanyard
+9
+102. You can edit your card.glb file in this online .glb editor and change the texture:
+11- https://modelviewer.dev/editor/
+12
+134. The png file is the texture for the lanyard's band and can be edited in any image editor
+14
+155. Your Vite configuration must be updated to include the following in vite.config.js:
+16assetsInclude: ['**/*.glb']
+17
+186. For TS users, you might need these changes:
+19
+20- src/global.d.ts
+21export { };
+22
+23declare module '*.glb';
+24declare module '*.png';
+25
+26declare module 'meshline' {
+27  export const MeshLineGeometry: any;
+28  export const MeshLineMaterial: any;
+29}
+30
+31declare global {
+32  namespace JSX {
+33    interface IntrinsicElements {
+34      meshLineGeometry: any;
+35      meshLineMaterial: any;
+36    }
+37  }
+38}
+39
+40- src/vite-env.d.ts
+41/// <reference types="vite/client"
+42  position={[0,0,24]}
+43  gravity={[0,-40,0]}
+44/>
+45declare module '*.glb';
+46declare module '*.png';
+47*/
+code
+
+JS
+JavaScript
+
+CSS
+CSS
+1/* eslint-disable react/no-unknown-property */
+2'use client';
+3import { useEffect, useRef, useState } from 'react';
+4import { Canvas, extend, useFrame } from '@react-three/fiber';
+5import { useGLTF, useTexture, Environment, Lightformer } from '@react-three/drei';
+6import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
+7import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
+8
+9// replace with your own imports, see the usage snippet for details
+10import cardGLB from './card.glb';
+11import lanyard from './lanyard.png';
+12
+13import * as THREE from 'three';
+14import './Lanyard.css';
+15
+16extend({ MeshLineGeometry, MeshLineMaterial });
+17
+18export default function Lanyard({ position = [0, 0, 30], gravity = [0, -40, 0], fov = 20, transparent = true }) {
+19  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+20
+21  useEffect(() => {
+22    const handleResize = () => setIsMobile(window.innerWidth < 768);
+23    window.addEventListener('resize', handleResize);
+24    return () => window.removeEventListener('resize', handleResize);
+25  }, []);
+26
+27  return (
+28    <div className="lanyard-wrapper">
+29      <Canvas
+30        camera={{ position: position, fov: fov }}
+31        dpr={[1, isMobile ? 1.5 : 2]}
+32        gl={{ alpha: transparent }}
+33        onCreated={({ gl }) => gl.setClearColor(new THREE.Color(0x000000), transparent ? 0 : 1)}
+34      >
+35        <ambientLight intensity={Math.PI} />
+36        <Physics gravity={gravity} timeStep={isMobile ? 1 / 30 : 1 / 60}>
+37          <Band isMobile={isMobile} />
+38        </Physics>
+39        <Environment blur={0.75}>
+40          <Lightformer
+41            intensity={2}
+42            color="white"
+43            position={[0, -1, 5]}
+44            rotation={[0, 0, Math.PI / 3]}
+45            scale={[100, 0.1, 1]}
+46          />
+47          <Lightformer
+48            intensity={3}
+49            color="white"
+50            position={[-1, -1, 1]}
+51            rotation={[0, 0, Math.PI / 3]}
+52            scale={[100, 0.1, 1]}
+53          />
+54          <Lightformer
+55            intensity={3}
+56            color="white"
+57            position={[1, 1, 1]}
+58            rotation={[0, 0, Math.PI / 3]}
+59            scale={[100, 0.1, 1]}
+60          />
+61          <Lightformer
+62            intensity={10}
+63            color="white"
+64            position={[-10, 0, 14]}
+65            rotation={[0, Math.PI / 2, Math.PI / 3]}
+66            scale={[100, 10, 1]}
+67          />
+68        </Environment>
+69      </Canvas>
+70    </div>
+71  );
+72}
+73function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false }) {
+74  const band = useRef(),
+75    fixed = useRef(),
+76    j1 = useRef(),
+77    j2 = useRef(),
+78    j3 = useRef(),
+79    card = useRef();
+80  const vec = new THREE.Vector3(),
+81    ang = new THREE.Vector3(),
+82    rot = new THREE.Vector3(),
+83    dir = new THREE.Vector3();
+84  const segmentProps = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 4, linearDamping: 4 };
+85  const { nodes, materials } = useGLTF(cardGLB);
+86  const texture = useTexture(lanyard);
+87  const [curve] = useState(
+88    () =>
+89      new THREE.CatmullRomCurve3([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()])
+90  );
+91  const [dragged, drag] = useState(false);
+92  const [hovered, hover] = useState(false);
+93
+94  useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
+95  useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
+96  useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
+97  useSphericalJoint(j3, card, [
+98    [0, 0, 0],
+99    [0, 1.5, 0]
+100  ]);
+101
+102  useEffect(() => {
+103    if (hovered) {
+104      document.body.style.cursor = dragged ? 'grabbing' : 'grab';
+105      return () => void (document.body.style.cursor = 'auto');
+106    }
+107  }, [hovered, dragged]);
+108
+109  useFrame((state, delta) => {
+110    if (dragged) {
+111      vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
+112      dir.copy(vec).sub(state.camera.position).normalize();
+113      vec.add(dir.multiplyScalar(state.camera.position.length()));
+114      [card, j1, j2, j3, fixed].forEach(ref => ref.current?.wakeUp());
+115      card.current?.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
+116    }
+117    if (fixed.current) {
+118      [j1, j2].forEach(ref => {
+119        if (!ref.current.lerped) ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
+120        const clampedDistance = Math.max(0.1, Math.min(1, ref.current.lerped.distanceTo(ref.current.translation())));
+121        ref.current.lerped.lerp(
+122          ref.current.translation(),
+123          delta * (minSpeed + clampedDistance * (maxSpeed - minSpeed))
+124        );
+125      });
+126      curve.points[0].copy(j3.current.translation());
+127      curve.points[1].copy(j2.current.lerped);
+128      curve.points[2].copy(j1.current.lerped);
+129      curve.points[3].copy(fixed.current.translation());
+130      band.current.geometry.setPoints(curve.getPoints(isMobile ? 16 : 32));
+131      ang.copy(card.current.angvel());
+132      rot.copy(card.current.rotation());
+133      card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+134    }
+135  });
+136
+137  curve.curveType = 'chordal';
+138  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+139
+140  return (
+141    <>
+142      <group position={[0, 4, 0]}>
+143        <RigidBody ref={fixed} {...segmentProps} type="fixed" />
+144        <RigidBody position={[0.5, 0, 0]} ref={j1} {...segmentProps}>
+145          <BallCollider args={[0.1]} />
+146        </RigidBody>
+147        <RigidBody position={[1, 0, 0]} ref={j2} {...segmentProps}>
+148          <BallCollider args={[0.1]} />
+149        </RigidBody>
+150        <RigidBody position={[1.5, 0, 0]} ref={j3} {...segmentProps}>
+151          <BallCollider args={[0.1]} />
+152        </RigidBody>
+153        <RigidBody position={[2, 0, 0]} ref={card} {...segmentProps} type={dragged ? 'kinematicPosition' : 'dynamic'}>
+154          <CuboidCollider args={[0.8, 1.125, 0.01]} />
+155          <group
+156            scale={2.25}
+157            position={[0, -1.2, -0.05]}
+158            onPointerOver={() => hover(true)}
+159            onPointerOut={() => hover(false)}
+160            onPointerUp={e => (e.target.releasePointerCapture(e.pointerId), drag(false))}
+161            onPointerDown={e => (
+162              e.target.setPointerCapture(e.pointerId),
+163              drag(new THREE.Vector3().copy(e.point).sub(vec.copy(card.current.translation())))
+164            )}
+165          >
+166            <mesh geometry={nodes.card.geometry}>
+167              <meshPhysicalMaterial
+168                map={materials.base.map}
+169                map-anisotropy={16}
+170                clearcoat={isMobile ? 0 : 1}
+171                clearcoatRoughness={0.15}
+172                roughness={0.9}
+173                metalness={0.8}
+174              />
+175            </mesh>
+176            <mesh geometry={nodes.clip.geometry} material={materials.metal} material-roughness={0.3} />
+177            <mesh geometry={nodes.clamp.geometry} material={materials.metal} />
+178          </group>
+179        </RigidBody>
+180      </group>
+181      <mesh ref={band}>
+182        <meshLineGeometry />
+183        <meshLineMaterial
+184          color="white"
+185          depthTest={false}
+186          resolution={isMobile ? [1000, 2000] : [1000, 1000]}
+187          useMap
+188          map={texture}
+189          repeat={[-4, 1]}
+190          lineWidth={1}
+191        />
+192      </mesh>
+193    </>
+194  );
+195}
+196
+CSS
+1.lanyard-wrapper {
+2  position: relative;
+3  z-index: 0;
+4  width: 100%;
+5  height: 100vh;
+6  display: flex;
+7  justify-content: center;
+8  align-items: center;
+9  transform: scale(1);
+10  transform-origin: center;
+11}
+12
