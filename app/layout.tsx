@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Work_Sans } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
+import { ContactWidget } from "@/components/ui/ContactWidget";
 import "./globals.css";
 
 const workSans = Work_Sans({
@@ -27,6 +28,7 @@ export default function RootLayout({
         <main className="min-h-screen pt-20 md:pt-24 pb-12">
           {children}
         </main>
+        <ContactWidget />
       </body>
     </html>
   );

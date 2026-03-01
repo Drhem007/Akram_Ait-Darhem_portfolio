@@ -2,7 +2,6 @@ import { SelectedWorks } from "@/components/ui/SelectedWorks";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { FlipButton } from "@/components/ui/FlipButton";
 import { TypingText } from "@/components/ui/TypingText";
-import { ScrambleText } from "@/components/ui/ScrambleText";
 import { HeroVideo } from "@/components/ui/HeroVideo";
 
 export default function Home() {
@@ -28,12 +27,20 @@ export default function Home() {
               </h1>
             </FadeIn>
 
-            <FadeIn delay={0.2} className="max-w-md">
-              <p className="text-lg md:text-xl text-gray-600 mb-8 leading-relaxed">
+            <FadeIn delay={0.2} className="max-w-xl">
+              <p className="text-lg md:text-xl text-gray-700 leading-relaxed mb-3">
                 <TypingText
-                  text="I'm an Electrical Engineering Student passionate about Embedded Systems, IoT solutions, and Edge AI."
+                  text="Electrical Engineering student who designs and builds real-world IoT systems, Edge AI pipelines, and embedded solutions — from circuit to cloud."
                   charSpeed={12}
                   delay={1500}
+                  showCursor={false}
+                />
+              </p>
+              <p className="text-base md:text-lg text-navy font-semibold leading-relaxed mb-8">
+                <TypingText
+                  text="Currently seeking a Summer 2026 Engineering Internship."
+                  charSpeed={18}
+                  delay={4200}
                   showCursor={true}
                   keepCursor={false}
                 />

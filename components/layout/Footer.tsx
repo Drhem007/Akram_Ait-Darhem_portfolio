@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Linkedin, Instagram, Twitter } from "lucide-react";
+import { Linkedin, Github } from "lucide-react";
 
 export function Footer() {
     return (
@@ -18,18 +18,11 @@ export function Footer() {
                         <Linkedin size={20} />
                     </Link>
                     <Link
-                        href="https://instagram.com"
+                        href="https://github.com/Drhem007"
                         target="_blank"
                         className="text-secondary hover:text-secondary-hover hover:scale-110 transition-transform"
                     >
-                        <Instagram size={20} />
-                    </Link>
-                    <Link
-                        href="https://twitter.com"
-                        target="_blank"
-                        className="text-secondary hover:text-secondary-hover hover:scale-110 transition-transform"
-                    >
-                        <Twitter size={20} />
+                        <Github size={20} />
                     </Link>
                 </div>
             </div>

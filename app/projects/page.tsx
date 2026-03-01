@@ -10,28 +10,76 @@ const projects: Project[] = [
         id: "1",
         title: "Edge AI Access",
         image: "/images/edge-ai.png",
-        description: "A comprehensive Edge AI system designed to process video feeds in real-time on low-power devices. This project leverages optimized deep learning models deployed on Raspberry Pi to detect unauthorized access in restricted areas. It features instant alerts, cloud logging, and a user-friendly dashboard for monitoring security status.",
-        technologies: ["Python", "TensorFlow Lite", "Raspberry Pi", "OpenCV", "Flask"],
-        link: "https://github.com/akram/edge-ai", // Mock link
-        github: "https://github.com/akram/edge-ai",
+        category: "Edge AI · Computer Vision",
+        duration: "Academic Project",
+        description:
+            "An IoT-based automated exam access and attendance system powered by Edge AI. A Next.js administration dashboard allows secure database and Excel uploads of authorized student lists to a Raspberry Pi edge device, which performs real-time face recognition to grant or deny physical access.",
+        technologies: ["Python", "OpenCV", "Raspberry Pi", "Next.js", "Supabase"],
+        highlights: [
+            "Built a Next.js administration dashboard allowing secure database/Excel uploads of authorized student lists to a Raspberry Pi edge device.",
+            "Developed a Python/OpenCV application on the Raspberry Pi that performs real-time face recognition by matching camera input against a local image repository.",
+            "Programmed autonomous hardware logic where face detection triggers a Servo Motor for door access, an OLED Display for status feedback, and a Piezo Buzzer for verification.",
+            "Engineered an automated reporting system that generates and sends an Absence List back to the web dashboard upon exam completion for administrative review.",
+        ],
+        gallery: {
+            wokwi: ["/gallery/edge-ai/wokwi/rasperrywokwi.png"],
+            realLife: ["/gallery/edge-ai/reallife/Gemini_Generated_Image_q5riwpq5riwpq5ri.png"]
+        },
+        link: "https://inzgane.netlify.app/",
+        github: "https://github.com/Drhem007/face_recognition_system",
     },
     {
         id: "2",
         title: "ATV12 Motor Control",
         image: "/images/industrial-iot.png",
-        description: "An industrial IoT solution for remote monitoring and control of ATV12 variable frequency drives. This system enables engineers to adjust motor parameters, monitor performance metrics like current and voltage, and diagnose faults remotely via a secure web interface. Built with robustness and reliability in mind for industrial environments.",
-        technologies: ["C++", "ESP32", "Modbus RTU", "React", "WebSockets"],
-        link: "https://github.com/akram/atv12-control", // Mock link
-        github: "https://github.com/akram/atv12-control",
+        category: "Industrial IoT · Automation",
+        duration: "Academic Project",
+        description:
+            "An industrial IoT solution for remote monitoring and control of a Schneider Electric Altivar 12 (ATV12) Variable Speed Drive using an ESP32 and the Blynk IoT framework. Engineers can adjust motor parameters, monitor performance metrics, and diagnose faults remotely via a secure interface.",
+        technologies: ["C/C++", "ESP32", "Blynk IoT", "Relay Module", "PWM"],
+        highlights: [
+            "Engineered a remote-control interface for a Schneider Electric ATV12 Variable Speed Drive using an ESP32 and the Blynk IoT framework.",
+            "Developed a 5-stage control logic utilizing a 4-channel relay module for discrete preset speeds (LI1–LI4) and a PWM-to-Analog signal chain for 0–10V continuous frequency regulation.",
+            "Resolved critical signal conditioning challenges, implementing galvanic isolation to bridge 3.3V microcontroller logic with 24V industrial control circuits.",
+        ],
+        gallery: {
+            wokwi: ["/gallery/atv12/wokwi/Gemini_Generated_Image_fg9yrifg9yrifg9y.png"],
+            app: ["/gallery/atv12/appimages/appimage.PNG"],
+            realLife: [
+                "/gallery/atv12/reallife/IMG_3822.JPG.jpeg",
+                "/gallery/atv12/reallife/IMG_3823.JPG.jpeg",
+                "/gallery/atv12/reallife/IMG_3824.JPG.jpeg",
+                "/gallery/atv12/reallife/IMG_3825.JPG.jpeg"
+            ]
+        },
+        link: "",
+        github: "https://github.com/Drhem007/atv12_gateway.git",
     },
     {
         id: "3",
         title: "Bluetooth Bridge",
         image: "/images/bt-bridge.png",
-        description: "A versatile bridge application that connects legacy Bluetooth Classic devices to modern BLE-enabled smartphones. This project solves compatibility issues in industrial settings, allowing seamless communication between updated control systems and older hardware. It includes a custom protocol for data translation and buffering.",
-        technologies: ["Dart", "Flutter", "Bluetooth Classic", "BLE", "Android/iOS"],
-        link: "https://github.com/akram/bt-bridge", // Mock link
-        github: "https://github.com/akram/bt-bridge",
+        category: "Mobile · Embedded Systems",
+        duration: "Academic Project",
+        description:
+            "A Bluetooth-Bridge motor control ecosystem featuring a Flutter mobile application with a custom animated speedometer for real-time visual feedback, connected to an Arduino Uno via an HC-05 Bluetooth module for wireless motor speed regulation.",
+        technologies: ["Dart", "Flutter", "Bluetooth Classic", "Arduino", "PWM"],
+        highlights: [
+            "Built a Flutter-based mobile application featuring a custom animated speedometer that provides real-time visual feedback (Green-to-Red) based on the motor's voltage state.",
+            "Implemented a persistent Bluetooth socket connection via an HC-05 module, serving as a wireless translator between mobile digital commands and hardware actuators.",
+            "Developed Arduino Uno firmware that parses incoming Bluetooth serial streams into high-frequency PWM signals to regulate physical motor rotation and speed.",
+        ],
+        gallery: {
+            wokwi: ["/gallery/bt-bridge/wokwi/Gemini_Generated_Image_s4qrrls4qrrls4qr.png"],
+            app: [
+                "/gallery/bt-bridge/appimages/home_page.png",
+                "/gallery/bt-bridge/appimages/page.png",
+                "/gallery/bt-bridge/appimages/page2.png"
+            ],
+            realLife: ["/gallery/bt-bridge/reallife/Gemini_Generated_Image_yb1m19yb1m19yb1m.png"]
+        },
+        link: "",
+        github: "https://github.com/Drhem007/Bluetooth_Motor_Control.git",
     },
 ];
 
@@ -46,7 +94,7 @@ export default function ProjectsPage() {
                         <TypingText text="PROJECTS" charSpeed={74} showCursor={false} />
                     </h1>
                     <p className="text-xl text-gray-600 max-w-2xl">
-                        A collection of my recent work in web development and design.
+                        A collection of my work in embedded systems, IoT, and Edge AI.
                     </p>
                 </div>
             </FadeIn>
@@ -68,8 +116,7 @@ export default function ProjectsPage() {
                             </div>
                             <div>
                                 <h3 className="text-2xl font-bold text-secondary group-hover:text-black transition-colors">{project.title}</h3>
-                                {/* Displaying first technology as category for now, or could map a category field if added back */}
-                                <p className="text-gray-500 font-medium uppercase tracking-wider text-sm mt-1">{project.technologies[0]} / {project.technologies[1]}</p>
+                                <p className="text-gray-500 font-medium uppercase tracking-wider text-sm mt-1">{project.category || `${project.technologies[0]} / ${project.technologies[1]}`}</p>
                             </div>
                         </div>
                     </FadeIn>

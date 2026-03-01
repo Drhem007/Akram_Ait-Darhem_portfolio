@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Linkedin, Instagram, Twitter } from "lucide-react";
+import { Linkedin, Github } from "lucide-react";
 import { clsx } from "clsx";
 import { ScrambleText } from "@/components/ui/ScrambleText";
 
@@ -61,11 +61,8 @@ export function Navbar() {
                     <Link href="https://linkedin.com" target="_blank" className="text-secondary hover:scale-110 transition-transform">
                         <Linkedin size={20} />
                     </Link>
-                    <Link href="https://instagram.com" target="_blank" className="text-secondary hover:scale-110 transition-transform">
-                        <Instagram size={20} />
-                    </Link>
-                    <Link href="https://twitter.com" target="_blank" className="text-secondary hover:scale-110 transition-transform">
-                        <Twitter size={20} />
+                    <Link href="https://github.com/Drhem007" target="_blank" className="text-secondary hover:scale-110 transition-transform">
+                        <Github size={20} />
                     </Link>
                 </div>
             </div>
